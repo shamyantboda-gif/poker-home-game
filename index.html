@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Poker bank</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c110f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Poker bank">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Pick your name and enter your payout.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tonight's game">
+<meta property="og:description" content="Pick your name and enter your payout.">
+<meta property="og:image" content="https://poker-homegame.netlify.app/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&display=swap">
+<style>
+:root{color-scheme:light;--room:#0c110f;--felt:#14573f;--feltdeep:#0d3f2d;--card:#faf6ec;--rule:#ddd4c0;--ink:#1b1c1a;--soft:#66635a;--pale:#efe8d8;--mute:#a9b3aa;--brass:#cfab66;--up:#17633f;--down:#b01f2b;--serif:"Bodoni Moda",Didot,"Bodoni MT",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--room)}
+body{margin:0;color:var(--pale);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:600px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+h1{font:500 36px/1.08 var(--serif);margin:0 0 6px}h2{font:500 24px/1.2 var(--serif);margin:28px 0 10px}p{margin:6px 0 16px;color:var(--mute)}
+button,input{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid #3b4540;background:none;padding:8px 14px}
+button{font-weight:600;cursor:pointer}button:disabled{opacity:.42;cursor:default}
+input{width:100%;background:#fff;color:var(--ink);border-color:#bdb39d;font-size:16px}
+button.main{background:var(--brass);color:#1d1608;border-color:var(--brass)}
+button.plain{border-color:transparent;color:var(--mute);font-weight:500}
+button.back{padding-left:0}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+h1,h2,.pot,.row b,svg text{font-optical-sizing:none;font-variation-settings:"opsz" 14}
+.wide{width:100%;margin-top:12px}
+.pot{font:500 68px/1 var(--serif);font-variant-numeric:lining-nums}
+.card,dialog{background:var(--card);color:var(--ink);border-radius:12px;box-shadow:0 10px 28px #0007}
+.card{padding:4px 16px;margin:16px 0}
+.card button,dialog button{border-color:#bdb39d}.card p,dialog p{color:var(--soft)}
+.row{display:flex;gap:8px;align-items:center;padding:12px 0;border-top:1px solid var(--rule)}.row:first-child{border-top:0}
+.row .who{flex:1;overflow-wrap:anywhere}.row b{display:block;font:700 19px/1.3 var(--serif)}.row small,label small{color:var(--soft);font-size:14px}
+.row button{flex:none}
+.card .row button.who{border:0;padding:0;text-align:left;font-weight:400}
+.num{font-weight:650;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}.up{color:var(--up)}.down{color:var(--down)}
+.bank{background:var(--feltdeep);border-radius:12px;padding:14px 16px;margin:16px 0}.bank .up{color:#9fe0b8}.bank .down{color:#ffb3ab}
+.table{display:block;width:100%;height:auto;margin:14px 0 4px}
+.hand{display:block;width:210px;height:auto;margin:10px auto 22px}
+nav{position:fixed;inset:0 0 auto;z-index:4;display:flex;justify-content:center;background:#080b0a;border-bottom:1px solid #26302b;padding:calc(4px + env(safe-area-inset-top)) 12px 0}
+main:has(+nav:not([hidden])){padding-top:calc(74px + env(safe-area-inset-top))}
+nav button{flex:1;max-width:200px;border:0;border-radius:0;color:var(--mute)}nav [aria-current]{color:var(--brass);box-shadow:inset 0 -2px 0 var(--brass)}
+dialog{width:min(440px,calc(100% - 24px));border:0;padding:22px 20px;max-height:88dvh;overflow:auto}
+dialog::backdrop{background:#040706d9}dialog h2{margin-top:0;font-size:28px}dialog .plain{color:var(--soft);border-color:transparent}dialog .main{border-color:var(--brass)}
+label{display:block;margin:12px 0}
+.chip{display:grid;grid-template-columns:40px minmax(0,1fr) 104px;gap:12px;align-items:center;margin:10px 0}
+.chip.edit{grid-template-columns:40px minmax(0,1fr) 92px 44px;gap:8px}.chip.edit button{padding:0}
+.chip svg{display:block;width:40px;height:40px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two label{margin:0}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.pick label{margin:0;position:relative}.pick input{position:absolute;opacity:0;inset:0;height:100%}
+.pick span{display:block;border:1px solid #bdb39d;border-radius:8px;padding:9px 16px}.pick input:checked+span{background:var(--feltdeep);color:#fff;border-color:var(--feltdeep);font-weight:600}
+.pick input:focus-visible+span{outline:3px solid var(--brass);outline-offset:2px}
+.line{display:block;width:100%;height:130px;background:var(--felt);border-radius:12px;margin:12px 0}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:560px;margin:auto;background:var(--card);color:var(--ink);border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:8px;z-index:5;box-shadow:0 8px 24px #000a}
+#toast span{flex:1;padding:6px 0}#toast button{background:var(--feltdeep);color:#fff;border:0}
+#login small{color:var(--mute)}
+</style>
+</head>
+<body>
+<main id="view"><h1>Poker bank</h1><p>Loading…</p></main>
+<nav id="nav" hidden></nav>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+// ====== PASTE YOUR TWO SUPABASE VALUES HERE ======
+// Supabase > Project Settings > API. Use the publishable (or "anon") key.
+// Never put the secret / service_role key in this file.
+const SUPABASE_URL = 'https://lanyfokwtdthpwthbrbe.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_5SLShHekch0Hh-NUPN1k3A_cJcnyPkN';
+// =================================================
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+<script>
+// ---------- Pure helpers ----------
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const money = c => (c < 0 ? '-' : '') + '$' + (Math.abs(c) / 100).toFixed(c % 100 ? 2 : 0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const signed = c => `<span class="num ${c > 0 ? 'up' : c < 0 ? 'down' : ''}">${c > 0 ? '+' : ''}${money(c)}</span>`;
+const day = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+function cents(s) { // "12.50" -> 1250, or null if it isn't a money amount
+  s = String(s).trim().replace(/^\$/, '').replace(/,/g, '');
+  if (!/^(\d+\.?\d{0,2}|\.\d{1,2})$/.test(s)) return null;
+  const c = Math.round(parseFloat(s) * 100);
+  return c <= 2000000000 ? c : null;
+}
+// Biggest loser pays biggest winner until one side is square: at most n-1 payments.
+function settle(people) {
+  const owe = people.filter(p => p.net < 0).map(p => ({ name: p.name, left: -p.net }));
+  const due = people.filter(p => p.net > 0).map(p => ({ name: p.name, left: p.net }));
+  const out = [], top = (a, b) => b.left - a.left;
+  while (owe.length && due.length) {
+    owe.sort(top); due.sort(top);
+    const amt = Math.min(owe[0].left, due[0].left);
+    out.push({ from: owe[0].name, to: due[0].name, amt });
+    owe[0].left -= amt; due[0].left -= amt;
+    if (!owe[0].left) owe.shift();
+    if (!due[0].left) due.shift();
+  }
+  return out;
+}
+
+// ---------- Drawings ----------
+const CHIPS = ['#2c6b4c', '#23416e', '#a8222d', '#1f1f1f', '#6a3d78', '#b9772a'];
+function chipArt(i, x = 20, y = 20, k = 1) { // a clay chip, centred on x,y
+  const c = CHIPS[i % CHIPS.length];
+  return `<g transform="translate(${x} ${y}) scale(${k})"><circle r="19" cy="1.5" fill="#0005"/><circle r="19" fill="${c}"/><circle r="16" fill="none" stroke="#f6efdf" stroke-width="6" stroke-dasharray="6.4 10.36"/><circle r="12" fill="${c}" stroke="#f6efdf" stroke-width="1"/><circle r="8.5" fill="#f6efdf"/><path transform="translate(0 .4) scale(.26)" fill="${c}" d="${SPADE}"/></g>`;
+}
+const SPADE = 'M0-22C6-12 21-4 21 7C21 17 9 20 3 12C4 18 6 21 9 23H-9C-6 21-4 18-3 12C-9 20-21 17-21 7C-21-4-6-12 0-22Z';
+const HEART = 'M0 21C-7 11-22 3-22-8C-22-20-6-23 0-10C6-23 22-20 22-8C22 3 7 11 0 21Z';
+const chipIcon = i => `<svg viewBox="0 0 40 42" aria-hidden="true">${chipArt(i)}</svg>`;
+const playing = (rank, suit, color, t) => `<g transform="${t}"><rect x="-36" y="-52" width="72" height="104" rx="7" fill="#0006" transform="translate(2 3)"/><rect x="-36" y="-52" width="72" height="104" rx="7" fill="#faf6ec"/><g fill="${color}"><text x="-23" y="-28" text-anchor="middle" font-family="Bodoni Moda,Didot,serif" font-weight="700" font-size="24">${rank}</text><path transform="translate(-23 -15) scale(.34)" d="${suit}"/><path transform="translate(4 12) scale(1.05)" d="${suit}"/></g></g>`;
+const handArt = `<svg class="hand" viewBox="0 0 210 140" aria-hidden="true">${playing('A', SPADE, '#1b1c1a', 'translate(62 74) rotate(-8)')}${playing('K', HEART, '#b01f2b', 'translate(144 74) rotate(8)')}</svg>`;
+// The table from above: pot in the middle, a seat per player. Seats dim once paid out.
+function tableArt(ps, pot) {
+  const seats = ps.map((p, i) => { const a = Math.PI * (1.5 + 2 * i / ps.length), x = 200 + 170 * Math.cos(a), y = 118 + 92 * Math.sin(a), done = p.out !== null;
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" ${done ? 'opacity=".5"' : ''}><circle r="20" fill="#faf6ec" stroke="#cfab66" stroke-width="2"/><text y="6" text-anchor="middle" font-size="16" font-weight="700" fill="#1b1c1a">${esc([...p.name.trim()].slice(0, 2).join(''))}</text></g>`; }).join('');
+  return `<svg class="table" viewBox="0 0 400 236" role="img" aria-label="${money(pot)} on the table, ${ps.length} players"><defs><radialGradient id="felt"><stop offset="0" stop-color="#1d6d50"/><stop offset="1" stop-color="#0f4733"/></radialGradient><linearGradient id="rail" x2="0" y2="1"><stop offset="0" stop-color="#5a3a24"/><stop offset="1" stop-color="#2b1a10"/></linearGradient></defs>
+  <rect x="14" y="14" width="372" height="208" rx="104" fill="url(#rail)"/><rect x="34" y="34" width="332" height="168" rx="84" fill="url(#felt)" stroke="#0a2a1e" stroke-width="2"/><rect x="58" y="58" width="284" height="120" rx="60" fill="none" stroke="#cfab66" stroke-opacity=".55"/>
+  <text x="200" y="${pot ? 124 : 134}" text-anchor="middle" font-family="Bodoni Moda,Didot,serif" font-size="52" fill="#faf6ec">${money(pot)}</text>${pot ? chipArt(0, 176, 152, .55) + chipArt(1, 200, 152, .55) + chipArt(2, 224, 152, .55) : ''}${seats}</svg>`;
+}
+
+// ---------- Storage: Supabase, or in-memory for the demo ----------
+function supaStore(sb) {
+  const ok = r => { if (r.error) throw r.error; return r.data; };
+  const all = async t => { // the API returns at most 1000 rows per request
+    const rows = [];
+    for (;;) {
+      const page = ok(await sb.from(t).select('*').order('id').range(rows.length, rows.length + 999));
+      rows.push(...page);
+      if (page.length < 1000) return rows;
+    }
+  };
+  return {
+    async load() {
+      const [players, games, tx, seats, set] = await Promise.all(['players', 'games', 'transactions', 'seats', 'settings'].map(t =>
+        t === 'settings' ? sb.from(t).select('*').maybeSingle().then(ok) : all(t)));
+      return { players, games, tx, seats, settings: set };
+    },
+    async live(id) {
+      const [tx, seats] = await Promise.all(['transactions', 'seats'].map(t => sb.from(t).select('*').eq('game_id', id).then(ok)));
+      return { tx, seats };
+    },
+    insert: async (t, rows) => ok(await sb.from(t).insert(rows).select()),
+    update: async (t, id, patch) => ok(await sb.from(t).update(patch).eq('id', id)),
+    remove: async (t, id) => ok(await sb.from(t).delete().eq('id', id)),
+    saveSettings: async s => ok(await sb.from('settings').upsert(s)),
+    rpc: async (fn, args) => ok(await sb.rpc(fn, args)),
+  };
+}
+function demoStore() {
+  const id = () => crypto.randomUUID(), now = Date.now();
+  const d = { players: ['Alex', 'Jordan', 'Priya', 'Sam'].map(name => ({ id: id(), name })), games: [], transactions: [], seats: [] };
+  const add = (g, i, type, amount_cents) => d.transactions.push({ id: id(), game_id: g.id, player_id: d.players[i].id, type, amount_cents, by_player: false, created_at: new Date().toISOString() });
+  [[21, [2000, 4000, 2000, 2000], [5500, 0, 3000, 1500]], [7, [4000, 2000, 2000, 2000], [1000, 6000, 2500, 500]]].forEach(([ago, ins, outs]) => {
+    const g = { id: id(), join_code: id(), started_at: new Date(now - ago * 864e5).toISOString(), ended_at: new Date(now - ago * 864e5 + 144e5).toISOString() };
+    d.games.push(g); ins.forEach((c, i) => add(g, i, 'buyin', c)); outs.forEach((c, i) => add(g, i, 'cashout', c));
+  });
+  const live = { id: id(), join_code: id(), started_at: new Date(now - 72e5).toISOString(), ended_at: null };
+  d.games.push(live); [2000, 2000, 2000, 2000].forEach((c, i) => add(live, i, 'buyin', c)); add(live, 1, 'buyin', 2000);
+  let settings = null;
+  const code = c => d.games.find(g => g.join_code === c);
+  const cash = (g, p) => d.transactions.find(t => t.game_id === g && t.player_id === p && t.type === 'cashout');
+  return {
+    load: async () => structuredClone({ players: d.players, games: d.games, tx: d.transactions, seats: d.seats, settings }),
+    async insert(t, rows) { rows = [rows].flat().map(r => ({ id: id(), join_code: id(), started_at: new Date().toISOString(), created_at: new Date().toISOString(), ended_at: null, by_player: false, ...r })); d[t].push(...rows); return rows; },
+    async update(t, i, patch) { Object.assign(d[t].find(r => r.id === i), patch); },
+    async remove(t, i) { d[t] = d[t].filter(r => r.id !== i); if (t === 'games') d.transactions = d.transactions.filter(r => r.game_id !== i); },
+    async saveSettings(s) { settings = s; },
+    async rpc(fn, a) {
+      const g = code(a.p_code); if (!g) return null;
+      const seat = d.seats.find(s => s.game_id === g.id && s.device === a.p_device);
+      if (fn === 'game_view') return { live: !g.ended_at, started_at: g.started_at, chips: (settings || DEFAULTS).chips, players: tally(g.id, d.transactions, d.players).map(p => {
+        const s = d.seats.find(s => s.game_id === g.id && s.player_id === p.id);
+        return { id: p.id, name: p.name, buyin: p.in, cashout: p.out, claimed: !!s, mine: !!s && s.device === a.p_device };
+      }) };
+      if (g.ended_at) throw Error('This game is over');
+      if (fn === 'claim_seat') {
+        d.seats = d.seats.filter(s => s !== seat); d.seats.push({ id: id(), game_id: g.id, player_id: a.p_player, device: a.p_device });
+      } else {
+        const c = cash(g.id, seat.player_id);
+        if (c) { c.amount_cents = a.p_cents; c.by_player = true; } else d.transactions.push({ id: id(), game_id: g.id, player_id: seat.player_id, type: 'cashout', amount_cents: a.p_cents, by_player: true, created_at: new Date().toISOString() });
+      }
+    },
+  };
+}
+
+// ---------- State ----------
+const DEFAULTS = { buyin_cents: 2000, small_blind_cents: 25, big_blind_cents: 50, chips: [{ name: 'Quarter', cents: 25 }, { name: 'Half', cents: 50 }, { name: 'Dollar', cents: 100 }] };
+const $ = i => document.getElementById(i), view = $('view'), dlg = $('dlg');
+const configured = SUPABASE_URL && SUPABASE_KEY;
+let sb, store, S, tab = 'game', open = null, guest = new URLSearchParams(location.search).get('g'), G, demo = false, busy = 0, shown = '', switching = false;
+
+let device = null;
+try { device = localStorage.getItem('poker-device'); } catch {}
+if (!device) { device = crypto.randomUUID(); try { localStorage.setItem('poker-device', device); } catch {} }
+
+const liveGame = () => S.games.find(g => !g.ended_at);
+// Everyone in a game with total in, payout (null = still playing) and net.
+function tally(gameId, tx = S.tx, players = S.players) {
+  const m = new Map();
+  for (const t of tx) if (t.game_id === gameId) {
+    const p = m.get(t.player_id) || { id: t.player_id, name: players.find(p => p.id === t.player_id)?.name || '?', in: 0, buys: 0, out: null, byPlayer: false };
+    if (t.type === 'buyin') { p.in += t.amount_cents; p.buys++; } else { p.out = t.amount_cents; p.byPlayer = t.by_player; }
+    m.set(t.player_id, p);
+  }
+  return [...m.values()].map(p => ({ ...p, net: (p.out ?? 0) - p.in })).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// ---------- UI plumbing ----------
+const toastEl = $('toast');
+let toastTimer, polling = null;
+function toast(msg, undo) {
+  toastEl.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button>Undo</button>' : ''}`;
+  (dlg.open ? dlg : document.body).append(toastEl); // an open dialog covers everything outside it
+  toastEl.hidden = false;
+  if (undo) toastEl.querySelector('button').onclick = () => { toastEl.hidden = true; run(undo); };
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.hidden = true, undo ? 7000 : 4500);
+}
+// Every write goes through here: queued one at a time, then reload the truth.
+let queue = Promise.resolve();
+function run(fn) {
+  busy++;
+  const job = queue.then(async () => {
+    await polling; // let a background refresh finish first
+    try { await fn(); }
+    catch (e) { toast(e.code === '23503' ? 'They have games on record, so they can only be renamed.' : e.code === '23505' ? 'Someone just changed that. Check it and try again.' : e.message || 'Could not save. Check your connection.'); await refresh().catch(() => {}); return false; }
+    try { await refresh(); } catch { toast('Saved, but the screen could not update. Check your connection.'); }
+    return true;
+  }).finally(() => busy--);
+  queue = job;
+  return job;
+}
+async function refresh() {
+  if (guest) G = await store.rpc('game_view', { p_code: guest, p_device: device });
+  else { S = await store.load(); S.settings ||= DEFAULTS; }
+  render();
+}
+async function poll() { // just the running game, so a long history doesn't get downloaded every few seconds
+  if (guest) return refresh();
+  const g = liveGame(), n = await store.live(g.id);
+  for (const k of ['tx', 'seats']) S[k] = S[k].filter(x => x.game_id !== g.id).concat(n[k]);
+  render();
+}
+function paint(html) { if (html !== shown) { shown = html; view.innerHTML = html; } } // skip no-op redraws while polling
+function render() {
+  if (guest) { $('nav').hidden = true; return paint(guestView()); }
+  $('nav').hidden = false;
+  $('nav').innerHTML = [['game', 'Game'], ['pnl', 'P&amp;L'], ['settings', 'Settings']].map(([k, l]) => `<button data-do="tab" data-id="${k}" ${tab === k ? 'aria-current="page"' : ''}>${l}</button>`).join('');
+  const game = open?.game && S.games.find(g => g.id === open.game), player = open?.player && S.players.find(p => p.id === open.player);
+  paint(tab === 'settings' ? settingsView() : tab === 'pnl' ? (game ? resultView(game) : player ? playerView(player) : pnlView()) : liveGame() ? tableView(liveGame()) : startView());
+}
+dlg.addEventListener('close', () => document.body.append(toastEl));
+function sheet(html, onSubmit, closeLabel = 'Cancel') {
+  document.body.append(toastEl);
+  dlg.innerHTML = `<form>${html}<button type="button" class="plain wide" data-do="close">${closeLabel}</button></form>`;
+  let sending = false;
+  dlg.querySelector('form').onsubmit = async e => { e.preventDefault(); if (sending) return; sending = true;
+    try { if (await onSubmit(new FormData(e.target)) !== false) dlg.close(); } finally { sending = false; } };
+  if (!dlg.open) dlg.showModal();
+}
+
+// ---------- Banker screens ----------
+function startView() {
+  return `${handArt}<h1>New game</h1><p>Pick who's playing. Everyone starts with one ${money(S.settings.buyin_cents)} buy-in.</p>
+  <form id="start">${S.players.length ? '<div class="card">' : '<div>'}<div class="pick">${S.players.slice().sort((a, b) => a.name.localeCompare(b.name)).map(p => `<label><input type="checkbox" name="p" value="${p.id}"><span>${esc(p.name)}</span></label>`).join('')}</div></div>
+  <button type="button" class="wide" data-do="newPlayer">Add a new player</button><button class="main wide">Start game</button></form>`;
+}
+function bankLine(ps) {
+  const pot = ps.reduce((s, p) => s + p.in, 0), out = ps.reduce((s, p) => s + (p.out ?? 0), 0), left = ps.filter(p => p.out === null).length, gap = pot - out;
+  return { pot, gap, left, text: left ? `${money(out)} paid out. ${left} still to enter a payout.` : gap ? `Payouts are ${money(Math.abs(gap))} ${gap > 0 ? 'under' : 'over'} the buy-ins. Recount before ending.` : 'Payouts match the buy-ins.' };
+}
+function tableView(g) {
+  const ps = tally(g.id), b = bankLine(ps), amt = money(S.settings.buyin_cents);
+  return `<h1>Tonight's game</h1><p>${money(S.settings.small_blind_cents)}/${money(S.settings.big_blind_cents)} blinds, ${ps.length} ${ps.length === 1 ? 'player' : 'players'}</p>${tableArt(ps, b.pot)}
+  <button class="wide" data-do="share">Get the player link</button>
+  <div class="card">${ps.map(p => `<div class="row"><button class="who" data-do="player" data-id="${p.id}"><b>${esc(p.name)}</b><small>${money(p.in)} in, ${p.buys} buy-in${p.buys > 1 ? 's' : ''}${p.byPlayer ? ', entered own payout' : ''}</small></button>
+    ${p.out === null ? `<button data-do="buyin" data-id="${p.id}" aria-label="Add ${amt} for ${esc(p.name)}">+${amt}</button><button data-do="cash" data-id="${p.id}">Pay out</button>` : `<button data-do="cash" data-id="${p.id}" aria-label="Edit payout for ${esc(p.name)}">${money(p.out)}</button>`}</div>`).join('')}</div>
+  <button class="wide" data-do="seat">Add player to game</button>
+  <div class="bank">${b.text}</div>
+  <button class="main wide" data-do="end" ${b.left || !ps.length ? 'disabled' : ''}>End game and settle up</button>
+  ${ps.length ? '' : `<button class="plain wide" data-do="dropGame" data-id="${g.id}">Discard this game</button>`}`;
+}
+const payments = ps => { const s = settle(ps); return s.length ? '<div class="card">' + s.map(x => `<div class="row"><span class="who">${esc(x.from)} pays ${esc(x.to)}</span><span class="num">${money(x.amt)}</span></div>`).join('') + '</div>' : '<p>Nobody owes anything.</p>'; };
+const nets = ps => '<div class="card">' + ps.slice().sort((a, b) => b.net - a.net).map(p => `<div class="row"><span class="who"><b>${esc(p.name)}</b><small>${money(p.in)} in, ${money(p.out ?? 0)} out</small></span>${signed(p.net)}</div>`).join('') + '</div>';
+const mismatch = ps => { const g = ps.reduce((s, p) => s + p.net, 0); return g ? `<div class="bank">Payouts were ${money(Math.abs(g))} ${g < 0 ? 'under' : 'over'} the buy-ins, so these payments don't fully square up.</div>` : ''; };
+function resultView(g) {
+  const ps = tally(g.id);
+  return `<button class="plain back" data-do="back">Back to P&amp;L</button><h1>${day(g.started_at)}</h1><h2>Settle up</h2>${mismatch(ps)}${payments(ps)}
+  <button class="main wide" data-do="copy" data-id="${g.id}">Copy for the group chat</button><h2>Results</h2>${nets(ps)}
+  ${liveGame() ? '' : `<button class="wide" data-do="reopen" data-id="${g.id}">Reopen to fix something</button>`}
+  <button class="plain wide" data-do="dropGame" data-id="${g.id}">Delete this game</button>`;
+}
+const ended = () => S.games.filter(g => g.ended_at).sort((a, b) => a.started_at < b.started_at ? 1 : -1);
+function records() { // player id -> finished games, oldest first
+  const m = new Map();
+  for (const g of ended().reverse()) for (const p of tally(g.id)) m.set(p.id, [...(m.get(p.id) || []), { game: g, net: p.net }]);
+  return m;
+}
+const sum = r => r.reduce((s, x) => s + x.net, 0);
+function pnlView() {
+  const rec = [...records()].map(([id, r]) => ({ id, name: S.players.find(p => p.id === id)?.name || '?', n: r.length, wins: r.filter(x => x.net > 0).length, net: sum(r) })).sort((a, b) => b.net - a.net);
+  if (!rec.length) return '<h1>All-time P&amp;L</h1><p>Finish a game and the standings start here.</p>';
+  return `<h1>All-time P&amp;L</h1><p>${ended().length} finished games</p><div class="card">${rec.map(p => `<div class="row"><button class="who" data-do="openPlayer" data-id="${p.id}"><b>${esc(p.name)}</b><small>won ${p.wins} of ${p.n}</small></button>${signed(p.net)}</div>`).join('')}</div>
+  <h2>Games</h2><div class="card">${ended().map(g => { const ps = tally(g.id); return `<div class="row"><button class="who" data-do="openGame" data-id="${g.id}"><b>${day(g.started_at)}</b><small>${ps.length} players</small></button><span class="num">${money(ps.reduce((s, p) => s + p.in, 0))}</span></div>`; }).join('')}</div>`;
+}
+function playerView(p) {
+  const r = records().get(p.id) || [], run = [0]; r.forEach(x => run.push(run.at(-1) + x.net));
+  const hi = Math.max(...run), lo = Math.min(...run), y = v => hi === lo ? 60 : 110 - (v - lo) / (hi - lo) * 100;
+  return `<button class="plain back" data-do="back">Back to P&amp;L</button><h1>${esc(p.name)}</h1><div class="pot">${money(sum(r))}</div><p>over ${r.length} games, ${money(Math.round(sum(r) / (r.length || 1)))} a game</p>
+  <svg class="line" viewBox="0 0 300 120" preserveAspectRatio="none" role="img" aria-label="Running total by game"><line x1="0" x2="300" y1="${y(0)}" y2="${y(0)}" stroke="#faf6ec" stroke-opacity=".4" vector-effect="non-scaling-stroke"/><polyline fill="none" stroke="#cfab66" stroke-width="3" vector-effect="non-scaling-stroke" points="${run.map((v, i) => `${i / Math.max(1, run.length - 1) * 300},${y(v)}`).join(' ')}"/></svg>
+  <div class="card">${r.slice().reverse().map(x => `<div class="row"><button class="who" data-do="openGame" data-id="${x.game.id}">${day(x.game.started_at)}</button>${signed(x.net)}</div>`).join('')}</div>`;
+}
+const chipEdit = (c, i) => `<div class="chip edit">${chipIcon(i)}<input name="cname" aria-label="Chip color" value="${esc(c.name)}" maxlength="20"><input name="cval" aria-label="Chip value in dollars" inputmode="decimal" value="${c.cents === '' ? '' : (c.cents / 100).toFixed(2)}"><button type="button" data-do="dropChip" aria-label="Remove chip">×</button></div>`;
+function settingsView() {
+  return `<h1>Settings</h1><form id="settings"><label>Usual buy-in ($)<input name="buyin" inputmode="decimal" value="${(S.settings.buyin_cents / 100).toFixed(2)}"></label>
+  <div class="two"><label>Small blind ($)<input name="small" inputmode="decimal" value="${(S.settings.small_blind_cents / 100).toFixed(2)}"></label><label>Big blind ($)<input name="big" inputmode="decimal" value="${(S.settings.big_blind_cents / 100).toFixed(2)}"></label></div>
+  <h2>Chip values ($)</h2><div class="card" id="chips">${S.settings.chips.map(chipEdit).join('')}</div><button type="button" class="wide" data-do="addChip">Add a chip color</button><button class="main wide">Save settings</button></form>
+  <button class="wide" data-do="players">Rename or remove players</button>
+  ${demo ? '<p>This is the demo. Nothing is saved.</p>' : '<button class="plain wide" data-do="signout">Sign out</button>'}`;
+}
+
+// ---------- Payout sheet, shared by banker and players ----------
+function payoutSheet(title, chips, current, save, extra = '') {
+  sheet(`<h2>${esc(title)}</h2>${chips.length ? '<p>Count chips, or type the dollar total.</p>' : ''}${chips.map((c, i) => `<label class="chip">${chipIcon(i)}<span>${esc(c.name)} <small>${money(c.cents)}</small></span><input class="count" data-cents="${Number(c.cents)}" inputmode="numeric" placeholder="0"></label>`).join('')}
+  <label>Payout ($)<input name="amt" id="amt" inputmode="decimal" autocomplete="off" value="${current === null ? '' : (current / 100).toFixed(2)}"></label><button class="main wide">Save payout</button>${extra}`,
+  async f => { const c = cents(f.get('amt')); if (c === null) { toast('Enter a dollar amount, like 42.50. Use 0 if busted.'); return false; } return save(c); });
+}
+dlg.addEventListener('input', e => { if (e.target.className !== 'count') return;
+  $('amt').value = ([...dlg.querySelectorAll('.count')].reduce((s, i) => s + (parseInt(i.value, 10) || 0) * i.dataset.cents, 0) / 100).toFixed(2); });
+
+// ---------- Player screen (opened from the game link) ----------
+function guestView() {
+  const leave = demo ? '<button class="plain wide" data-do="leaveGuest">Back to banker view</button>' : '';
+  if (!G) return `<h1>Game not found</h1><p>Ask the banker for a new link.</p>${leave}`;
+  const ps = G.players.map(p => ({ name: p.name, in: p.buyin, out: p.cashout, net: (p.cashout ?? 0) - p.buyin })), me = switching && G.live ? null : G.players.find(p => p.mine);
+  if (!G.live) return `<h1>Game over</h1>${me ? `<div class="pot">${money((me.cashout ?? 0) - me.buyin)}</div><p>your result, ${esc(me.name)}</p>` : ''}<h2>Settle up</h2>${mismatch(ps)}${payments(ps)}<h2>Results</h2>${nets(ps)}${leave}`;
+  if (!me) return `${handArt}<h1>Who are you?</h1><p>Pick your name to enter your payout.</p>${G.players.map(p => `<button class="wide" data-do="claim" data-id="${p.id}" ${p.claimed && !p.mine ? 'disabled' : ''}>${esc(p.name)}${p.claimed && !p.mine ? ' (taken)' : ''}</button>`).join('')}${leave}`;
+  return `<h1>${esc(me.name)}</h1><div class="pot">${money(me.buyin)}</div><p>bought in. Only the banker can change this.</p>
+  ${me.cashout === null ? '' : `<div class="bank">Your payout: <b>${money(me.cashout)}</b><br>Result: ${signed(me.cashout - me.buyin)}</div>`}
+  <button class="main wide" data-do="myPayout">${me.cashout === null ? 'Enter my payout' : 'Change my payout'}</button>
+  <h2>Table</h2><div class="card">${G.players.map(p => `<div class="row"><span class="who"><b>${esc(p.name)}</b><small>${money(p.buyin)} in</small></span><span class="num">${p.cashout === null ? 'playing' : money(p.cashout)}</span></div>`).join('')}</div>
+  <button class="plain wide" data-do="notMe">That's not me</button>${leave}`;
+}
+
+// ---------- Actions ----------
+let armed = null; // destructive buttons need a second tap
+const confirmTap = (el, label) => { if (armed === el) return true; armed = el; const old = el.textContent; el.textContent = label; setTimeout(() => { if (armed === el) armed = null; if (el.isConnected) el.textContent = old; }, 4000); return false; };
+const payoutRow = (gid, pid) => S.tx.find(t => t.game_id === gid && t.player_id === pid && t.type === 'cashout');
+const setPayout = (gid, pid, c) => run(() => { const t = payoutRow(gid, pid);
+  return t ? store.update('transactions', t.id, { amount_cents: c, by_player: false }) : store.insert('transactions', { game_id: gid, player_id: pid, type: 'cashout', amount_cents: c }); });
+const nameOf = id => S.players.find(p => p.id === id)?.name || '?';
+const copy = async (text, done) => { try { await navigator.clipboard.writeText(text); toast(done); } catch { sheet(`<h2>Copy this</h2><textarea readonly rows="8" style="width:100%;font:inherit">${esc(text)}</textarea>`, () => {}); } };
+const act = {
+  tab: id => { tab = id; open = null; render(); scrollTo(0, 0); },
+  back: () => { open = null; render(); }, close: () => dlg.close(),
+  openGame: id => { open = { game: id }; render(); scrollTo(0, 0); }, openPlayer: id => { open = { player: id }; render(); scrollTo(0, 0); },
+  newPlayer: () => { const picked = [...view.querySelectorAll('[name=p]:checked')].map(i => i.value);
+    sheet('<h2>New player</h2><label>Name<input name="name" maxlength="40" autocomplete="off" required></label><button class="main wide">Add player</button>', async f => {
+      const name = f.get('name').trim(); if (!name) return false;
+      if (S.players.some(p => p.name.toLowerCase() === name.toLowerCase())) { toast('That name is already on the list.'); return false; }
+      let row; if (!await run(async () => { [row] = await store.insert('players', { name }); })) return false;
+      [...picked, row.id].forEach(id => { const i = view.querySelector(`[value="${id}"]`); if (i) i.checked = true; }); }); },
+  seat: () => { const g = liveGame(), here = new Set(tally(g.id).map(p => p.id)), rest = S.players.filter(p => !here.has(p.id));
+    sheet(`<h2>Add player to game</h2>${rest.length ? `<div class="pick">${rest.map(p => `<label><input type="radio" name="p" value="${p.id}"><span>${esc(p.name)}</span></label>`).join('')}</div>` : ''}<label>${rest.length ? 'Or a new player' : 'New player'}<input name="name" maxlength="40" autocomplete="off"></label><label>Buy-in ($)<input name="amt" inputmode="decimal" value="${(S.settings.buyin_cents / 100).toFixed(2)}"></label><button class="main wide">Add with buy-in</button>`, async f => {
+      const c = cents(f.get('amt')), name = f.get('name').trim(); let pid = f.get('p');
+      if (!c) { toast('Enter a buy-in above $0.'); return false; }
+      if (name) { const same = S.players.find(p => p.name.toLowerCase() === name.toLowerCase()); if (same && here.has(same.id)) { toast(`${same.name} is already playing.`); return false; } pid = same?.id; }
+      else if (!pid) { toast('Pick or type a name.'); return false; }
+      return run(async () => { if (!pid) [{ id: pid }] = await store.insert('players', { name }); await store.insert('transactions', { game_id: g.id, player_id: pid, type: 'buyin', amount_cents: c }); }); }); },
+  buyin: async id => { let row; const c = S.settings.buyin_cents;
+    if (await run(async () => { [row] = await store.insert('transactions', { game_id: liveGame().id, player_id: id, type: 'buyin', amount_cents: c }); })) toast(`${money(c)} added for ${nameOf(id)}`, () => store.remove('transactions', row.id)); },
+  cash: id => { const g = liveGame(), p = tally(g.id).find(p => p.id === id); payoutSheet(`Payout for ${p.name}`, S.settings.chips, p.out, c => setPayout(g.id, id, c), p.out === null ? '' : `<button type="button" class="wide" data-do="clearPayout" data-id="${id}">Clear payout, still playing</button>`); },
+  clearPayout: async id => { const g = liveGame(), t = S.tx.find(t => t.game_id === g.id && t.player_id === id && t.type === 'cashout'); if (t && await run(() => store.remove('transactions', t.id))) dlg.close(); },
+  player: id => { const g = liveGame(), rows = S.tx.filter(t => t.game_id === g.id && t.player_id === id && t.type === 'buyin').sort((a, b) => a.created_at < b.created_at ? -1 : 1), seat = S.seats.find(s => s.game_id === g.id && s.player_id === id);
+    sheet(`<h2>${esc(nameOf(id))}'s buy-ins</h2>${rows.map(t => `<div class="row"><span class="who">${new Date(t.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span><span class="num">${money(t.amount_cents)}</span><button type="button" data-do="dropTx" data-id="${t.id}">Remove</button></div>`).join('')}
+    <label>Add another amount ($)<input name="amt" inputmode="decimal" autocomplete="off"></label><button class="main wide">Add buy-in</button>${seat ? `<button type="button" class="wide" data-do="release" data-id="${seat.id}">Release name from their phone</button>` : ''}`, async f => {
+      const c = cents(f.get('amt')); if (!c) { toast('Enter an amount above $0.'); return false; }
+      return run(() => store.insert('transactions', { game_id: g.id, player_id: id, type: 'buyin', amount_cents: c })); }); },
+  dropTx: async (id, el) => { if (!confirmTap(el, 'Sure?')) return; const t = S.tx.find(t => t.id === id), same = S.tx.filter(x => x.game_id === t.game_id && x.player_id === t.player_id);
+    if (same.filter(x => x.type === 'buyin').length === 1 && same.length > 1) return toast('Clear their payout before removing the only buy-in.');
+    if (await run(() => store.remove('transactions', id))) dlg.close(); },
+  release: async id => { if (await run(() => store.remove('seats', id))) { dlg.close(); toast('Released. They can claim it again from the link.'); } },
+  share: () => { const g = liveGame(), url = location.origin + location.pathname + '?g=' + g.join_code;
+    if (demo) { guest = g.join_code; return run(async () => {}); }
+    if (navigator.share) navigator.share({ title: 'Poker payouts', url }).catch(e => { if (e.name !== 'AbortError') copy(url, 'Link copied'); }); else copy(url, 'Link copied'); },
+  leaveGuest: () => { guest = null; run(async () => {}); },
+  end: async (_, el) => { const g = liveGame(), b = bankLine(tally(g.id)); if (!confirmTap(el, b.gap ? `Off by ${money(Math.abs(b.gap))}. Tap again to end anyway` : 'Tap again to end')) return;
+    if (await run(() => store.update('games', g.id, { ended_at: new Date().toISOString() }))) { toastEl.hidden = true; tab = 'pnl'; open = { game: g.id }; render(); scrollTo(0, 0); } },
+  reopen: async id => { if (await run(() => store.update('games', id, { ended_at: null }))) act.tab('game'); },
+  dropGame: async (id, el) => { if (confirmTap(el, 'Tap again to delete for good') && await run(() => store.remove('games', id))) { open = null; render(); } },
+  copy: id => { const g = S.games.find(g => g.id === id), ps = tally(id), pay = settle(ps);
+    copy([`Poker ${day(g.started_at)}`, ...ps.sort((a, b) => b.net - a.net).map(p => `${p.name}: ${p.net > 0 ? '+' : ''}${money(p.net)}`), '', ...pay.map(x => `${x.from} pays ${x.to} ${money(x.amt)}`)].join('\n'), 'Copied'); },
+  players: () => sheet(`<h2>Players</h2>${S.players.length ? S.players.slice().sort((a, b) => a.name.localeCompare(b.name)).map(p => `<div class="row"><span class="who"><b>${esc(p.name)}</b></span><button type="button" data-do="editPlayer" data-id="${p.id}" aria-label="Edit ${esc(p.name)}">Edit</button></div>`).join('') : '<p>No players yet. Add them when you start a game.</p>'}`, () => {}, 'Close'),
+  editPlayer: id => { const played = S.tx.some(t => t.player_id === id);
+    sheet(`<h2>Edit player</h2><label>Name<input name="name" maxlength="40" autocomplete="off" required value="${esc(nameOf(id))}"></label><button class="main wide">Save name</button>${played ? '<p style="margin-top:16px">They have games on record, so they can be renamed but not removed.</p>' : `<button type="button" class="wide" data-do="removePlayer" data-id="${id}">Remove player</button>`}`, async f => {
+      const name = f.get('name').trim(); if (!name) { toast('Enter a name.'); return false; }
+      if (S.players.some(p => p.id !== id && p.name.toLowerCase() === name.toLowerCase())) { toast('That name is already on the list.'); return false; }
+      if (!await run(() => store.update('players', id, { name }))) return false;
+      dlg.close(); toast('Name saved'); }); },
+  removePlayer: async (id, el) => { if (!confirmTap(el, 'Tap again to remove')) return;
+    if (await run(async () => { for (const x of S.seats.filter(x => x.player_id === id)) await store.remove('seats', x.id); await store.remove('players', id); })) { dlg.close(); toast('Player removed'); } },
+  addChip: () => $('chips').insertAdjacentHTML('beforeend', chipEdit({ name: '', cents: '' }, $('chips').children.length)), dropChip: (_, el) => el.parentElement.remove(),
+  signout: async () => { await sb.auth.signOut(); location.reload(); },
+  reload: () => location.reload(),
+  swapAuth: () => { signup = !signup; paint(authView()); },
+  demo: () => { demo = true; store = demoStore(); run(async () => {}); },
+  claim: id => run(async () => { await store.rpc('claim_seat', { p_code: guest, p_device: device, p_player: id }); switching = false; }),
+  notMe: () => { switching = true; render(); },
+  myPayout: () => { const me = G.players.find(p => p.mine); payoutSheet('Your payout', G.chips ?? DEFAULTS.chips, me.cashout, c => run(() => store.rpc('submit_payout', { p_code: guest, p_device: device, p_cents: c }))); },
+};
+let lastTap = '', lastAt = 0;
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-do]'); if (!el || el.disabled) return;
+  const key = el.dataset.do + el.dataset.id, now = Date.now(); // ignore an accidental double tap on a buy-in
+  if (el.dataset.do === 'buyin' && key === lastTap && now - lastAt < 600) return;
+  lastTap = key; lastAt = now; act[el.dataset.do](el.dataset.id, el);
+});
+view.addEventListener('submit', async e => {
+  e.preventDefault(); const f = new FormData(e.target);
+  if (e.target.id === 'start') { const ids = f.getAll('p'); if (busy) return; if (ids.length < 2) return toast('Pick at least two players.');
+    run(async () => { const [g] = await store.insert('games', {}); await store.insert('transactions', ids.map(player_id => ({ game_id: g.id, player_id, type: 'buyin', amount_cents: S.settings.buyin_cents }))); }); }
+  if (e.target.id === 'settings') { const b = cents(f.get('buyin')), sm = cents(f.get('small')), bg = cents(f.get('big')), vals = f.getAll('cval').map(cents), names = f.getAll('cname').map(s => s.trim());
+    if (!b || !sm || !bg) return toast('Buy-in and blinds must be above $0.');
+    if (vals.some(v => !v) || names.some(n => !n)) return toast('Every chip needs a name, and every value must be above $0.');
+    if (await run(() => store.saveSettings({ buyin_cents: b, small_blind_cents: sm, big_blind_cents: bg, chips: names.map((name, i) => ({ name, cents: vals[i] })) }))) toast('Settings saved'); }
+  if (e.target.id === 'login') {
+    const btn = e.target.querySelector('.main'), cred = { email: f.get('email').trim(), password: f.get('password') }; btn.disabled = true;
+    try {
+      const { data, error } = signup ? await sb.auth.signUp({ ...cred, options: { emailRedirectTo: location.origin + location.pathname } }) : await sb.auth.signInWithPassword(cred);
+      if (error) toast(/not authorized|sending confirmation|rate limit/i.test(error.message) ? 'Sign-ups are not fully set up yet. Ask whoever sent you this app.' : error.message);
+      else if (!data.session) { signup = false; paint(authView()); toast('Check your email for a confirmation link, then sign in.'); }
+      else { store = supaStore(sb); await run(async () => {}); }
+    } catch { toast('Could not connect. Try again.'); } finally { btn.disabled = false; }
+  }
+});
+
+// ---------- Banker sign-in and sign-up ----------
+let signup = false;
+const authView = () => `${handArt}<h1>${signup ? 'Become a banker' : 'Poker bank'}</h1><p>${signup ? 'Run your own games. Only you can see your games and P&amp;L.' : 'Banker sign-in. Players use the link their banker sends.'}</p>
+  <form id="login"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password${signup ? ' <small>8 characters or more</small>' : ''}<input name="password" type="password" autocomplete="${signup ? 'new' : 'current'}-password" ${signup ? 'minlength="8"' : ''} required></label><button class="main wide">${signup ? 'Create account' : 'Sign in'}</button></form>
+  <button class="plain wide" data-do="swapAuth">${signup ? 'I already have an account' : 'New here? Create a banker account'}</button>`;
+
+// ---------- Boot ----------
+async function boot() {
+  if (new URLSearchParams(location.search).has('demo')) return act.demo();
+  if (!configured) return paint(guest ? '<h1>Not set up yet</h1><p>The banker still needs to connect this app.</p>' : '<h1>Poker bank</h1><p>Add your Supabase URL and publishable key near the top of index.html to go live. The demo runs without them.</p><button class="main wide" data-do="demo">Open the demo</button>');
+  if (!window.supabase) return paint('<h1>Poker bank</h1><p>Could not load. Check your connection.</p><button class="main wide" data-do="reload">Try again</button>');
+  sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  store = supaStore(sb);
+  if (!guest) sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && S) location.reload(); });
+  if (!guest && !(await sb.auth.getSession()).data.session) return paint(authView());
+  try { await refresh(); } catch (e) { paint(`<h1>Poker bank</h1><p>Could not load the game: ${esc(e.message || 'connection problem')}</p><button class="main wide" data-do="reload">Try again</button>`); }
+}
+// Pick up other people's changes every 4 seconds while a game is on screen.
+setInterval(async () => {
+  if (busy || polling || document.hidden || !store || dlg.open || armed || (demo || (guest ? !G : !S || tab !== 'game' || !liveGame()))) return;
+  polling = poll().catch(() => {}); await polling; polling = null;
+}, 4000);
+boot();
+</script>
+</body>
+</html>
